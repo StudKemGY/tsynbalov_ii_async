@@ -7,10 +7,8 @@ from app.tasks import task_worker
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Запускаем фонового воркера при старте приложения
     worker_task = asyncio.create_task(task_worker())
     yield
-    # Останавливаем воркера при выключении
     worker_task.cancel()
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)

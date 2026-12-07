@@ -16,12 +16,19 @@ async def notify_email(email: str, message: str, background_tasks: BackgroundTas
     background_tasks.add_task(send_email, email, message)
     return {"status": "email will be sent in background"}
 
-# --- Задание 3 и 6.1: Длительные задачи через очередь ---
+# --- Задания 3, 6.1, 6.2: Длительные задачи через очередь с callback ---
 @router.post("/tasks/process", tags=["long tasks"])
-async def start_processing(input_data: dict):
+async def start_processing(input_data: dict, callback_url: str | None = None):
     task_id = create_task()
+    if callback_url:
+        input_data["callback_url"] = callback_url
     await task_queue.put((task_id, input_data))
     return {"task_id": task_id, "queue_size": task_queue.qsize()}
+
+@router.post("/webhook/test", tags=["long tasks"])
+async def receive_webhook(payload: dict):
+    print(f"WEBHOOK RECEIVED: {payload}")
+    return {"received": True}
 
 @router.get("/tasks/{task_id}", tags=["long tasks"])
 async def get_task_status(task_id: str):

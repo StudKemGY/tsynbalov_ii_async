@@ -16,6 +16,6 @@ async def websocket_task_status(websocket: WebSocket, task_id: str):
             await websocket.send_json(task)
             if task["status"] in ("completed", "error"):
                 break
-            await asyncio.sleep(1)  # интервал опроса хранилища
+            await asyncio.sleep(1)
     except WebSocketDisconnect:
         print(f"Client disconnected for task {task_id}")
