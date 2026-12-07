@@ -2,6 +2,9 @@ import asyncio
 import time
 from app.storage import update_task
 
+# Очередь задач для последовательной обработки
+task_queue: asyncio.Queue = asyncio.Queue()
+
 async def long_running_task(task_id: str, input_data: dict):
     try:
         total_steps = 10
@@ -14,8 +17,15 @@ async def long_running_task(task_id: str, input_data: dict):
     except Exception as e:
         update_task(task_id, "error", {"error": str(e)})
 
-# --- Задание 4: Синхронная CPU-bound функция ---
+async def task_worker():
+    """Фоновый воркер, который берет задачи из очереди и выполняет их по одной."""
+    while True:
+        task_id, input_data = await task_queue.get()
+        try:
+            await long_running_task(task_id, input_data)
+        finally:
+            task_queue.task_done()
+
 def sync_cpu_bound(data: dict) -> dict:
-    # Имитация вычислений, занимающих несколько секунд
-    time.sleep(3)  # блокирующий вызов
+    time.sleep(3)
     return {"computed": data.get("value", 0) * 2}
